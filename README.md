@@ -1,4 +1,4 @@
-# Fire and Smoke Image Classification Using Adaptive Digital Image Processing and a Lightweight Vision Transformer
+# Fire, Smoke and Normal Image Classification Using Adaptive DIP Preprocessing and MobileViT-XS
 
 Classifies a single image as **fire**, **smoke** or **normal** for indoor and outdoor scenes.
 The image is cleaned with classic digital image processing (DIP) **only when it is noisy**, and then classified by a small vision transformer (MobileViT-XS).

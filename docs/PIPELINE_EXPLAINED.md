@@ -1,4 +1,4 @@
-# Fire / Smoke / Normal Detection — The Whole Project Explained Simply
+# Fire, Smoke and Normal Image Classification Using Adaptive DIP Preprocessing and MobileViT-XS
 
 *For someone who has never heard of image processing or AI before.*
 *Updated: 9 November 2026*

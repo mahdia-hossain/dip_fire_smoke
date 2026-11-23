@@ -1,4 +1,4 @@
-# Fire and Smoke Detection with Adaptive DIP Preprocessing and MobileViT-XS
+# Fire, Smoke and Normal Image Classification Using Adaptive DIP Preprocessing and MobileViT-XS
 
 **Course:** CSE 4462 Digital Image Processing Lab, Open-Ended Lab (ULAB)
 **Author:** Mahdia Hossain
