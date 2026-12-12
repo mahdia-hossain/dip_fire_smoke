@@ -26,3 +26,8 @@ desktop.ini
 release_smoke/
 *.egg-info/
 build/
+.venv
+
+!release/
+release/*
+!release/firesmoke_CA.pt

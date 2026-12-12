@@ -1,0 +1,24 @@
+{
+  "ref": "e07d_mobilevit_adaptive_noiseaug/run_20261111_153248",
+  "test": "exact McNemar (binomial, two-sided)",
+  "correction": "Holm within each split",
+  "alpha": 0.05,
+  "files": [
+    "e05_classic/run_20261110_121346/records.csv",
+    "e05_classic/run_20261110_124508/records.csv",
+    "e06_mobilenetv3/run_20261110_132052/records.csv",
+    "e07_mobilevit/run_20261110_141639/records.csv",
+    "e07c_mobilevit_rawinput/run_20261111_112855/records.csv",
+    "e07d_mobilevit_adaptive_noiseaug/run_20261111_153248/records.csv",
+    "e07e_mobilevit_raw_noiseaug/run_20261111_164258/records.csv",
+    "e07f_mobilevit_dip_noiseaug/run_20261111_174750/records.csv",
+    "e07g_mobilevit_fulladaptive_noiseaug/run_20261111_213222/records.csv",
+    "e07h_mobilevit_noisetype_adaptive/run_20261112_112929/records.csv",
+    "e07h_mobilevit_noisetype_adaptive/run_20261112_140818/records.csv",
+    "e08_mobilevit_concat/run_20261110_150015/records.csv",
+    "e09_mobilevit_diptokens/run_20261110_154514/records.csv",
+    "e09b_mobilevit_diptokens_maps/run_20261110_172623/records.csv",
+    "e09c_mobilevit_maps/run_20261111_102345/records.csv",
+    "e09d_mobilevit_diptokens_dipmaps/run_20261111_122411/records.csv"
+  ]
+}

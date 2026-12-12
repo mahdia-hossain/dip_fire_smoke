@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire · Smoke · Normal — Adaptive DIP + MobileViT-XS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0d0c;--surface:#181412;--surface2:#211b18;--line:#2e2622;
+  --text:#f4ede8;--muted:#a3958c;--ember1:#ff5f3a;--ember2:#ffb547;
+  --fire:#ff5a36;--smoke:#8fa9cf;--normal:#4fc088;--radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,95,58,.16),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,181,71,.08),transparent 60%)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--ember1),var(--ember2));box-shadow:0 8px 30px rgba(255,95,58,.35)}
+h1{font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.ghost{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 16px;border-radius:12px;
+  font-size:13.5px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+.ghost:hover{border-color:var(--ember1)}
+.pipe{display:flex;align-items:center;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:22px;overflow-x:auto}
+.node{flex:1;min-width:118px;text-align:center;padding:10px 8px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);font-size:12.5px;color:var(--muted);transition:.35s}
+.node b{display:block;color:var(--text);font-size:13px;font-weight:600;margin-bottom:2px}
+.arrow{width:26px;flex:0 0 26px;height:2px;background:var(--line);position:relative;transition:.35s}
+.arrow:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--line)}
+.node.on{border-color:rgba(255,140,70,.7);color:#ffd9c2;background:linear-gradient(180deg,rgba(255,95,58,.18),rgba(255,181,71,.06))}
+.arrow.on{background:var(--ember1)}.arrow.on:after{border-left-color:var(--ember1)}
+.node.skip{border-style:dashed;opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card h2{font-family:'Space Grotesk',sans-serif;font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ember1)}
+.drop{border:1.5px dashed #4a3d36;border-radius:14px;min-height:330px;display:grid;place-items:center;text-align:center;
+  cursor:pointer;transition:.2s;position:relative;overflow:hidden;background:var(--surface2)}
+.drop:hover,.drop.over{border-color:var(--ember1);background:#261d19}
+.drop img{width:100%;height:100%;max-height:420px;object-fit:contain;display:block}
+.drop .hint p{color:var(--muted);font-size:13.5px;margin-top:8px}
+.drop .hint strong{font-size:15.5px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;font-family:inherit;
+  background:linear-gradient(135deg,var(--ember1),var(--ember2));color:#1a0e08;transition:.2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.empty{min-height:330px;display:grid;place-items:center;color:var(--muted);text-align:center;font-size:14px}
+.verdict{display:flex;align-items:center;gap:22px;margin-bottom:20px}
+.ring{position:relative;width:118px;height:118px;flex:0 0 118px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700}
+.label{font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.tag{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;
+  background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.bars{display:grid;gap:10px;margin-bottom:20px}
+.bar{display:grid;grid-template-columns:62px 1fr 52px;align-items:center;gap:10px;font-size:13px}
+.track{height:9px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.fill{height:100%;border-radius:9px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.m{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 10px}
+.m small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.m b{font-family:'Space Grotesk',sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:10px;cursor:pointer;
+  font-family:inherit;font-size:13.5px;transition:.2s}
+.tab.active{color:var(--text);border-color:var(--ember1);background:rgba(255,95,58,.1)}
+.panel{display:none}.panel.active{display:block}
+.panel img{width:100%;border-radius:12px;display:block;cursor:zoom-in;background:#fff}
+.panel.center img{max-width:520px;margin:0 auto}
+.exp{line-height:1.7;font-size:14.5px}.exp ol{padding-left:20px;color:#e3d7cf}
+pre{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:12.5px;overflow:auto;max-height:420px;color:#e3d7cf}
+.details{margin-top:22px}
+.loading{min-height:330px;display:grid;place-items:center}
+.spin{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ember1);animation:s 1s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{color:#ff8a70;background:rgba(255,90,54,.08);border:1px solid rgba(255,90,54,.35);padding:12px 14px;border-radius:12px;font-size:13.5px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;place-items:center;z-index:9;cursor:zoom-out;padding:24px}
+.lb img{max-width:96vw;max-height:92vh;border-radius:10px;background:#fff}
+footer{margin-top:30px;color:var(--muted);font-size:12.5px;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.label{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1a0e08"><path d="M12 2c1 3.5-1.6 5.2-1.6 8 0 1.3.8 2.3 2 2.3s2-1 2-2.4c0-.7-.2-1.3-.5-1.9C16.4 9.4 19 12 19 15.5 19 19.6 15.9 22 12 22s-7-2.4-7-6.3C5 10.6 10.4 7.6 12 2z"/></svg></div>
+      <div>
+        <h1>Fire · Smoke · Normal</h1>
+        <div class="sub">Adaptive DIP preprocessing + MobileViT-XS (model CA)</div>
+      </div>
+    </div>
+    <a class="ghost" href="https://github.com/mahdia-hossain/dip_fire_smoke" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+      Code &amp; paper</a>
+  </header>
+
+  <div class="pipe" id="pipe">
+    <div class="node" data-n="resize"><b>Resize</b>256 × 256</div><div class="arrow"></div>
+    <div class="node" data-n="noise"><b>Noise σ</b><span id="pSigma">Immerkær</span></div><div class="arrow"></div>
+    <div class="node" data-n="gate"><b>Gate</b><span id="pGate">σ &gt; 2.56 ?</span></div><div class="arrow"></div>
+    <div class="node" data-n="filter"><b>Median + CLAHE</b>3×3 · L channel</div><div class="arrow"></div>
+    <div class="node" data-n="model"><b>MobileViT-XS</b>noise-trained</div><div class="arrow"></div>
+    <div class="node" data-n="mask"><b>Highlight</b>colour mask</div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="dot"></span>Input image</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="hint" id="hint">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="1.6"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <div style="margin-top:10px"><strong>Drop an image here</strong><p>or click to browse · JPG, PNG, WEBP</p></div>
+        </div>
+      </label>
+      <div class="row">
+        <button class="btn" id="go" disabled>Analyze image</button>
+        <label class="btn alt" style="display:inline-flex;align-items:center">Use camera<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
+        <button class="btn alt" id="reset">Clear</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span>Result</h2>
+      <div id="out"><div class="empty">Upload an image to see the answer<br>and every DIP step.</div></div>
+    </section>
+  </div>
+
+  <section class="card details" id="details" style="display:none">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-t="steps">Pipeline steps</button>
+      <button class="tab" data-t="result">Highlight</button>
+      <button class="tab" data-t="compare">Input vs output</button>
+      <button class="tab" data-t="exp">Explanation</button>
+      <button class="tab" data-t="json">All numbers</button>
+    </div>
+    <div class="panel active" data-p="steps"><img id="iSteps" alt="Pipeline steps"></div>
+    <div class="panel center" data-p="result"><img id="iResult" alt="Answer with highlight"></div>
+    <div class="panel" data-p="compare"><img id="iCompare" alt="Input versus output check"></div>
+    <div class="panel exp" data-p="exp" id="exp"></div>
+    <div class="panel" data-p="json"><pre id="json"></pre></div>
+  </section>
+
+  <footer>CSE 4462 Digital Image Processing Lab · University of Liberal Arts Bangladesh · Mahdia Hossain</footer>
+</div>
+<div class="lb" id="lb"><img id="lbImg" alt=""></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = {fire:'var(--fire)', smoke:'var(--smoke)', normal:'var(--normal)'};
+let current = null;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick = (o, keys) => keys.map(k => o?.[k]).find(v => v !== undefined && v !== null);
+const flat = (o, p = '') => Object.entries(o || {}).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? flat(v, p + k + '.') : [[p + k, v]]);
+const num = v => v === null || v === undefined || v === '' || isNaN(parseFloat(v)) ? undefined : parseFloat(v);
+const deep = (info, re, skip) => num(flat(info).find(([k, v]) => re.test(k) && !(skip && skip.test(k)) && num(v) !== undefined)?.[1]);
+const fromText = (t, re) => num((t || '').match(re)?.[1]);
+const fmt = (v, d) => v === undefined ? '–' : (typeof v === 'number' ? v.toFixed(d) : v);
+
+function scores(info, label, conf) {
+  const cand = [info.scores, info.class_scores, info.probs, info.probabilities, info.class_probs, info];
+  const s = cand.find(o => o && ['fire','smoke','normal'].every(k => typeof o[k] === 'number'));
+  if (!s) return {[label]: conf};
+  const big = Math.max(s.fire, s.smoke, s.normal) <= 1 ? 100 : 1;
+  return {fire: s.fire * big, smoke: s.smoke * big, normal: s.normal * big};
+}
+
+function setFile(f) {
+  if (!f) return;
+  current = f;
+  $('#hint').style.display = 'none';
+  $('#drop').querySelector('img')?.remove();
+  const img = document.createElement('img');
+  img.src = URL.createObjectURL(f);
+  $('#drop').appendChild(img);
+  $('#go').disabled = false;
+  analyze();
+}
+
+function pipeline(state) {
+  const nodes = [...document.querySelectorAll('.node')];
+  const arrows = [...document.querySelectorAll('.arrow')];
+  nodes.forEach(n => n.classList.remove('on', 'skip'));
+  arrows.forEach(a => a.classList.remove('on'));
+  if (!state) { $('#pSigma').textContent = 'Immerkær'; $('#pGate').innerHTML = 'σ &gt; 2.56 ?'; return; }
+  nodes.forEach((n, i) => setTimeout(() => {
+    n.classList.add(n.dataset.n === 'filter' && !state.noisy ? 'skip' : 'on');
+    if (arrows[i]) arrows[i].classList.add('on');
+  }, i * 140));
+  $('#pSigma').textContent = 'σ = ' + state.sigma.toFixed(2);
+  $('#pGate').textContent = state.noisy ? 'noisy → filter' : 'clean → skip';
+}
+
+function render(d) {
+  const info = d.info || {};
+  const noisy = /noisy/i.test(d.decision) || d.sigma > 2.56;
+  const sc = scores(info, d.label, d.confidence);
+  const col = COLORS[d.label] || 'var(--ember1)';
+  const C = 2 * Math.PI * 50;
+  const t = d.explanation || '';
+  const psnr = deep(info, /psnr/i) ?? fromText(t, /PSNR\s*([\d.]+)/i);
+  const ssim = deep(info, /ssim/i) ?? fromText(t, /SSIM\s*([\d.]+)/i);
+  const chg = deep(info, /chang.*(pct|percent)|(pct|percent).*chang/i) ?? fromText(t, /([\d.]+)\s*%\s*of pixels changed/i) ?? deep(info, /chang/i, /mean/i);
+  $('#out').innerHTML = `
+    <div class="verdict">
+      <div class="ring">
+        <svg width="118" height="118"><circle cx="59" cy="59" r="50" stroke="#2e2622" stroke-width="10" fill="none"/>
+        <circle id="arc" cx="59" cy="59" r="50" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+        <div class="pct">${d.confidence.toFixed(1)}%</div>
+      </div>
+      <div><div class="label" style="color:${col}">${esc(d.label.toUpperCase())}</div>
+        <span class="tag">${noisy ? 'Noisy image · median + CLAHE applied' : 'Clean image · passed unchanged'}</span></div>
+    </div>
+    <div class="bars">${['fire','smoke','normal'].map(k => `
+      <div class="bar"><span>${k}</span><div class="track"><div class="fill" data-w="${(sc[k] || 0).toFixed(1)}" style="background:${COLORS[k]}"></div></div>
+      <span>${sc[k] === undefined ? '–' : sc[k].toFixed(1) + '%'}</span></div>`).join('')}</div>
+    <div class="metrics">
+      <div class="m"><small>Noise σ</small><b>${d.sigma.toFixed(2)}</b></div>
+      <div class="m"><small>Decision</small><b>${noisy ? 'Filter' : 'Skip'}</b></div>
+      <div class="m"><small>PSNR (dB)</small><b>${fmt(psnr, 2)}</b></div>
+      <div class="m"><small>SSIM</small><b>${fmt(ssim, 3)}</b></div>
+      <div class="m"><small>Changed px</small><b>${chg === undefined ? '–' : fmt(chg, 1) + '%'}</b></div>
+    </div>`;
+  requestAnimationFrame(() => setTimeout(() => {
+    $('#arc').style.strokeDashoffset = C * (1 - d.confidence / 100);
+    document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%');
+  }, 30));
+  [['#iSteps', 'steps'], ['#iResult', 'result'], ['#iCompare', 'compare']].forEach(([id, k]) => {
+    $(id).src = d.images?.[k] || '';
+    $(id).closest('.panel').dataset.has = d.images?.[k] ? '1' : '0';
+  });
+  const lines = (d.explanation || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const head = lines.filter(l => !/^\d+\./.test(l));
+  const items = lines.filter(l => /^\d+\./.test(l)).map(l => `<li>${esc(l.replace(/^\d+\.\s*/, ''))}</li>`);
+  $('#exp').innerHTML = (head.map(h => `<p><b>${esc(h.replace(/^#+\s*/, ''))}</b></p>`).join('') + (items.length ? `<ol>${items.join('')}</ol>` : '')) || '<p>No explanation file.</p>';
+  $('#json').textContent = JSON.stringify(info, null, 2);
+  $('#details').style.display = 'block';
+  pipeline({sigma: d.sigma, noisy});
+}
+
+async function analyze() {
+  if (!current) return;
+  $('#go').disabled = true;
+  pipeline(null);
+  $('#details').style.display = 'none';
+  $('#out').innerHTML = '<div class="loading"><div><div class="spin"></div><div style="color:var(--muted);font-size:14px">Running the pipeline…</div></div></div>';
+  const fd = new FormData();
+  fd.append('file', current);
+  try {
+    const r = await fetch('/api/predict', {method: 'POST', body: fd});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Server error');
+    render(d);
+  } catch (e) {
+    $('#out').innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally {
+    $('#go').disabled = false;
+  }
+}
+
+$('#file').addEventListener('change', e => setFile(e.target.files[0]));
+$('#cam').addEventListener('change', e => setFile(e.target.files[0]));
+$('#go').addEventListener('click', analyze);
+$('#reset').addEventListener('click', () => {
+  current = null; $('#file').value = ''; $('#cam').value = '';
+  $('#drop').querySelector('img')?.remove(); $('#hint').style.display = '';
+  $('#go').disabled = true; $('#details').style.display = 'none'; pipeline(null);
+  $('#out').innerHTML = '<div class="empty">Upload an image to see the answer<br>and every DIP step.</div>';
+});
+['dragenter', 'dragover'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => setFile([...e.clipboardData.files][0]));
+$('#tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.p === t.dataset.t));
+});
+document.querySelectorAll('.panel img').forEach(i => i.addEventListener('click', () => { $('#lbImg').src = i.src; $('#lb').style.display = 'grid'; }));
+$('#lb').addEventListener('click', () => $('#lb').style.display = 'none');
+</script>
+</body>
+</html>
